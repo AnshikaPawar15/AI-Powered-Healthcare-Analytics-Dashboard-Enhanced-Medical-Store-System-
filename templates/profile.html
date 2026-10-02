@@ -1,0 +1,133 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Customer Profile - MediSmart</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+    <script>
+        // Apply theme immediately to avoid background flash of light color
+        if (localStorage.getItem('theme') === 'dark') {
+            document.documentElement.classList.add('dark-mode');
+        }
+    </script>
+</head>
+<body>
+
+    <!-- 🔹 Sticky Navigation Bar -->
+    <nav class="navbar">
+        <div class="navbar-container">
+            <a href="/" class="brand">MediSmart ⚡</a>
+            <div class="nav-actions">
+                <button class="neu-btn" onclick="toggleTheme()" style="padding: 0.5rem 1.15rem; font-size: 0.85rem;">🌓 Theme</button>
+                <a href="/chat" class="nav-link">Chatbot 🤖</a>
+                {% if username %}
+                    <a href="/wishlist" class="nav-link">Wishlist ❤️</a>
+                    <a href="/profile" class="nav-link" style="color: var(--accent); font-weight: 700;">Profile 👤</a>
+                    {% if username == 'admin' %}
+                        <a href="/admin" class="nav-link" style="color: var(--accent); font-weight: 700;">Admin Panel 👑</a>
+                    {% endif %}
+                    <span class="user-badge">👤 {{ username }}</span>
+                    <a href="/cart" class="neu-btn neu-btn-primary" style="padding: 0.5rem 1rem; font-size: 0.85rem;">Cart 🛒</a>
+                    <a href="/logout" class="neu-btn" style="padding: 0.5rem 1rem; font-size: 0.85rem;">Logout 🔓</a>
+                {% endif %}
+            </div>
+        </div>
+    </nav>
+
+    <!-- 🔹 Flash Messages -->
+    {% with messages = get_flashed_messages(with_categories=true) %}
+        {% if messages %}
+            <div class="container" style="padding-bottom: 0;">
+                {% for category, message in messages %}
+                    <div class="flash-message flash-{{ category }}">
+                        <span>{{ message }}</span>
+                    </div>
+                {% endfor %}
+            </div>
+        {% endif %}
+    {% endwith %}
+
+    <main class="container">
+        
+        <h1 class="section-title">Customer Account Profile</h1>
+
+        <div style="margin-bottom: 2rem;">
+            <a href="/" class="neu-btn">⬅ Back to Catalog</a>
+        </div>
+
+        <div style="display: grid; grid-template-columns: 1fr 2fr; gap: 2.5rem; align-items: start;">
+            
+            <!-- User Info Card -->
+            <div class="neu-card">
+                <div style="text-align: center; margin-bottom: 1.5rem;">
+                    <div style="font-size: 4rem;">👤</div>
+                    <h2 style="font-size: 1.5rem; margin-top: 0.5rem;">{{ user.username }}</h2>
+                    <span class="user-badge" style="margin-top: 0.5rem; display: inline-block;">Registered Member</span>
+                </div>
+                
+                <hr style="border: none; border-top: 1px solid rgba(163, 177, 198, 0.3); margin: 1.5rem 0;">
+                
+                <p style="margin-bottom: 0.5rem;"><strong>Account ID:</strong> #{{ user.id }}</p>
+                <p style="margin-bottom: 0.5rem;"><strong>Orders Placed:</strong> {{ orders_with_items|length }}</p>
+                <p><strong>Pharmacy Tier:</strong> standard</p>
+            </div>
+
+            <!-- Order History Panel -->
+            <div class="neu-card">
+                <h3 style="font-size: 1.35rem; margin-bottom: 1.25rem;">🛍️ Order Transactions History</h3>
+                
+                {% if orders_with_items %}
+                    <div style="display: flex; flex-direction: column; gap: 2rem;">
+                        {% for order_entry in orders_with_items %}
+                            {% set order = order_entry.order %}
+                            {% set items = order_entry.items %}
+                            <div class="neu-card" style="box-shadow: var(--shadow-inset-light), var(--shadow-inset-dark); border-left: 4px solid var(--accent); margin-bottom: 0; padding: 1.5rem;">
+                                <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 1rem; flex-wrap: wrap; gap: 0.5rem;">
+                                    <div>
+                                        <h4 style="font-size: 1.05rem; margin: 0;">Order #ORD-{{ order.id }}</h4>
+                                        <span style="font-size: 0.8rem; color: var(--text-muted);">{{ order.order_date }}</span>
+                                    </div>
+                                    <div style="text-align: right;">
+                                        <span style="font-size: 1.25rem; font-weight: 800; color: var(--accent-success);">₹{{ order.total_price }}</span>
+                                        <a href="/invoice/{{ order.id }}" class="neu-btn" style="padding: 0.35rem 0.65rem; font-size: 0.75rem; border-radius: 8px; margin-left: 0.5rem;">Invoice 🧾</a>
+                                    </div>
+                                </div>
+                                
+                                <ul style="margin-left: 1.25rem; font-size: 0.88rem; color: var(--text-primary);">
+                                    {% for item in items %}
+                                        <li><strong>{{ item.medicine_name }}</strong> (Qty: {{ item.quantity }}) - ₹{{ item.price * item.quantity }}</li>
+                                    {% endfor %}
+                                </ul>
+                            </div>
+                        {% endfor %}
+                    </div>
+                {% else %}
+                    <div style="text-align: center; padding: 3rem 1.5rem; color: var(--text-muted);">
+                        <p style="font-size: 1rem; margin-bottom: 1rem;">No order invoices recorded yet under this account.</p>
+                        <a href="/" class="neu-btn neu-btn-primary">Browse Medicines</a>
+                    </div>
+                {% endif %}
+            </div>
+
+        </div>
+
+    </main>
+
+    <!-- Theme toggling script logic -->
+    <script>
+        function toggleTheme() {
+            if (document.documentElement.classList.contains('dark-mode')) {
+                document.documentElement.classList.remove('dark-mode');
+                localStorage.setItem('theme', 'light');
+            } else {
+                document.documentElement.classList.add('dark-mode');
+                localStorage.setItem('theme', 'dark');
+            }
+        }
+    </script>
+
+</body>
+</html>

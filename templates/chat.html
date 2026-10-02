@@ -1,0 +1,172 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>AI Health Assistant - MediSmart</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+    <script>
+        // Apply theme immediately to avoid background flash of light color
+        if (localStorage.getItem('theme') === 'dark') {
+            document.documentElement.classList.add('dark-mode');
+        }
+    </script>
+</head>
+<body>
+
+    <!-- 🔹 Sticky Navigation Bar -->
+    <nav class="navbar">
+        <div class="navbar-container">
+            <a href="/" class="brand">MediSmart ⚡</a>
+            <div class="nav-actions">
+                <button class="neu-btn" onclick="toggleTheme()" style="padding: 0.5rem 1.15rem; font-size: 0.85rem;">🌓 Theme</button>
+                <a href="/chat" class="nav-link" style="color: var(--accent); font-weight: 700;">Chatbot 🤖</a>
+                {% if username %}
+                    <a href="/wishlist" class="nav-link">Wishlist ❤️</a>
+                    <a href="/profile" class="nav-link">Profile 👤</a>
+                    {% if username == 'admin' %}
+                        <a href="/admin" class="nav-link" style="color: var(--accent); font-weight: 700;">Admin Panel 👑</a>
+                    {% endif %}
+                    <span class="user-badge">👤 {{ username }}</span>
+                    <a href="/" class="neu-btn" style="padding: 0.5rem 1rem; font-size: 0.85rem;">Catalog 📋</a>
+                    <a href="/cart" class="neu-btn neu-btn-primary" style="padding: 0.5rem 1rem; font-size: 0.85rem;">Cart 🛒</a>
+                    <a href="/logout" class="neu-btn" style="padding: 0.5rem 1rem; font-size: 0.85rem;">Logout 🔓</a>
+                {% else %}
+                    <a href="/login" class="nav-link">Log in</a>
+                {% endif %}
+            </div>
+        </div>
+    </nav>
+
+    <!-- 🔹 Flash Messages -->
+    {% with messages = get_flashed_messages(with_categories=true) %}
+        {% if messages %}
+            <div class="container" style="padding-bottom: 0;">
+                {% for category, message in messages %}
+                    <div class="flash-message flash-{{ category }}">
+                        <span>{{ message }}</span>
+                    </div>
+                {% endfor %}
+            </div>
+        {% endif %}
+    {% endwith %}
+
+    <main class="container">
+        
+        <div style="text-align: center; margin-bottom: 2rem;">
+            <h1 style="font-size: 2rem; margin-bottom: 0.5rem;">AI symptom adviser</h1>
+            <p style="color: var(--text-muted); font-size: 1rem;">Describe your health issues to receive virtual medicine guidelines.</p>
+        </div>
+
+        <div class="chat-container neu-card">
+            
+            <div style="background-color: var(--bg-app); border-bottom: 1px solid rgba(163, 177, 198, 0.3); padding: 1.25rem 1.5rem; display: flex; align-items: center; gap: 0.75rem;">
+                <span style="font-size: 2rem;">🤖</span>
+                <div>
+                    <h3 style="margin: 0; font-size: 1.05rem; line-height: 1.2;">Pharmacist Bot</h3>
+                    <span style="font-size: 0.75rem; font-weight: 700; color: var(--accent-success);">Online & Active</span>
+                </div>
+            </div>
+
+            <!-- Messages Log Screen -->
+            <div class="chat-messages" id="chat-messages">
+                <div class="message-bubble message-bot">
+                    <p>Hello! I am your AI Health Assistant. Describe what symptoms you are experiencing (e.g. <em>fever, cough, body pain, acidity</em>), and I will lookup corresponding medical suggestions.</p>
+                </div>
+            </div>
+
+            <!-- Suggestion Quick Buttons -->
+            <div style="padding: 1rem 1.5rem; background-color: var(--bg-app); border-top: 1px solid rgba(163, 177, 198, 0.2);">
+                <span style="font-size: 0.75rem; font-weight: 700; color: var(--text-muted); display: block; margin-bottom: 0.5rem; text-transform: uppercase; letter-spacing: 0.05em;">Try templates:</span>
+                <div style="display: flex; gap: 0.5rem; flex-wrap: wrap;">
+                    <button class="neu-btn" style="padding: 0.4rem 0.8rem; font-size: 0.75rem; border-radius: 12px;" onclick="sendSuggestion('I have high fever and severe headache')">🤒 Fever & Headache</button>
+                    <button class="neu-btn" style="padding: 0.4rem 0.8rem; font-size: 0.75rem; border-radius: 12px;" onclick="sendSuggestion('Remedies for stomach acidity and acid reflux')">🔥 Stomach Acidity</button>
+                    <button class="neu-btn" style="padding: 0.4rem 0.8rem; font-size: 0.75rem; border-radius: 12px;" onclick="sendSuggestion('I have allergy symptoms, sneezes, and runny nose')">🤧 Allergies & Sneezes</button>
+                </div>
+            </div>
+
+            <!-- Inputs -->
+            <div style="padding: 1rem 1.5rem; background-color: var(--bg-app); border-top: 1px solid rgba(163, 177, 198, 0.2); display: flex; gap: 0.75rem; align-items: center;">
+                <input type="text" class="neu-input" id="chat-input" placeholder="Type symptoms details here..." onkeypress="handleKeyPress(event)" style="flex-grow: 1;">
+                <button class="neu-btn neu-btn-primary" onclick="sendMessage()">Send</button>
+            </div>
+
+        </div>
+
+        <div style="text-align: center; margin-top: 1rem;">
+            <a href="/" class="neu-btn">⬅ Back to Shop Catalog</a>
+        </div>
+
+    </main>
+
+    <script>
+        const chatMessages = document.getElementById('chat-messages');
+        const chatInput = document.getElementById('chat-input');
+
+        function appendMessage(text, isUser) {
+            const messageDiv = document.createElement('div');
+            messageDiv.className = `message-bubble ${isUser ? 'message-user' : 'message-bot'}`;
+            messageDiv.innerHTML = text;
+            chatMessages.appendChild(messageDiv);
+            chatMessages.scrollTop = chatMessages.scrollHeight;
+        }
+
+        async function sendMessage() {
+            const message = chatInput.value.trim();
+            if (!message) return;
+
+            appendMessage(message, true);
+            chatInput.value = '';
+
+            // Loading state indicator
+            const loadingDiv = document.createElement('div');
+            loadingDiv.className = 'message-bubble message-bot';
+            loadingDiv.innerHTML = '<p><em>Typing recommendations...</em></p>';
+            chatMessages.appendChild(loadingDiv);
+            chatMessages.scrollTop = chatMessages.scrollHeight;
+
+            try {
+                const response = await fetch('/chat/message', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ message: message })
+                });
+                const data = await response.json();
+                
+                chatMessages.removeChild(loadingDiv);
+                appendMessage(data.reply, false);
+            } catch (err) {
+                chatMessages.removeChild(loadingDiv);
+                appendMessage("<p style='color: var(--accent-danger);'>Error getting chatbot response.</p>", false);
+            }
+        }
+
+        function handleKeyPress(event) {
+            if (event.key === 'Enter') {
+                sendMessage();
+            }
+        }
+
+        function sendSuggestion(text) {
+            chatInput.value = text;
+            sendMessage();
+        }
+    </script>
+
+    <!-- Theme toggling script logic -->
+    <script>
+        function toggleTheme() {
+            if (document.documentElement.classList.contains('dark-mode')) {
+                document.documentElement.classList.remove('dark-mode');
+                localStorage.setItem('theme', 'light');
+            } else {
+                document.documentElement.classList.add('dark-mode');
+                localStorage.setItem('theme', 'dark');
+            }
+        }
+    </script>
+
+</body>
+</html>

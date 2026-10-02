@@ -1,0 +1,262 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Admin Panel - MediSmart</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+    <script>
+        // Apply theme immediately to avoid background flash of light color
+        if (localStorage.getItem('theme') === 'dark') {
+            document.documentElement.classList.add('dark-mode');
+        }
+    </script>
+</head>
+<body>
+
+    <!-- 🔹 Sticky Navigation Bar -->
+    <nav class="navbar">
+        <div class="navbar-container">
+            <a href="/" class="brand">MediSmart ⚡</a>
+            <div class="nav-actions">
+                <button class="neu-btn" onclick="toggleTheme()" style="padding: 0.5rem 1.15rem; font-size: 0.85rem;">🌓 Theme</button>
+                <span class="user-badge">Admin Controls 👑</span>
+                <a href="/" class="neu-btn" style="padding: 0.5rem 1rem; font-size: 0.85rem;">Catalog 📋</a>
+                <a href="/chat" class="neu-btn" style="padding: 0.5rem 1rem; font-size: 0.85rem;">Chatbot 🤖</a>
+                <a href="/logout" class="neu-btn neu-btn-danger" style="padding: 0.5rem 1rem; font-size: 0.85rem;">Logout 🔓</a>
+            </div>
+        </div>
+    </nav>
+
+    <!-- 🔹 Flash Messages -->
+    {% with messages = get_flashed_messages(with_categories=true) %}
+        {% if messages %}
+            <div class="container" style="padding-bottom: 0;">
+                {% for category, message in messages %}
+                    <div class="flash-message flash-{{ category }}">
+                        <span>{{ message }}</span>
+                    </div>
+                {% endfor %}
+            </div>
+        {% endif %}
+    {% endwith %}
+
+    <main class="container">
+        
+        <h1 class="section-title">Admin Dashboard</h1>
+
+        <!-- 📊 Metrics Row -->
+        <div class="metrics-row">
+            <div class="metric-pill">
+                <span style="font-size: 0.85rem; font-weight: 700; color: var(--text-muted); text-transform: uppercase;">Total Products</span>
+                <div class="metric-val">{{ medicines|length }}</div>
+            </div>
+            <div class="metric-pill">
+                <span style="font-size: 0.85rem; font-weight: 700; color: var(--text-muted); text-transform: uppercase;">Low Stock (&lt;15)</span>
+                <div class="metric-val" style="color: var(--accent-warning);">{{ low_stock|length }}</div>
+            </div>
+            <div class="metric-pill">
+                <span style="font-size: 0.85rem; font-weight: 700; color: var(--text-muted); text-transform: uppercase;">Expiring Soon (&lt;30d)</span>
+                <div class="metric-val" style="color: var(--accent-danger);">{{ expiring|length }}</div>
+            </div>
+            <div class="metric-pill">
+                <span style="font-size: 0.85rem; font-weight: 700; color: var(--text-muted); text-transform: uppercase;">Active Customers</span>
+                <div class="metric-val">{{ users|length }}</div>
+            </div>
+        </div>
+
+        <!-- 🚨 Low Stock & Expiry Alerts -->
+        {% if low_stock or expiring %}
+            <div class="neu-card" style="box-shadow: var(--shadow-inset-light), var(--shadow-inset-dark); border-left: 5px solid var(--accent-danger); padding: 1.5rem;">
+                <h3 style="color: var(--accent-danger); font-size: 1.1rem; margin-bottom: 1rem;">🚨 Inventory Notifications</h3>
+                
+                {% if low_stock %}
+                    <p style="font-weight: 700; font-size: 0.9rem; margin-bottom: 0.5rem; color: var(--text-primary);">⚠️ Low Stock Alerts:</p>
+                    <ul style="margin-left: 1.5rem; margin-bottom: 1rem; font-size: 0.9rem;">
+                        {% for item in low_stock %}
+                            <li><strong>{{ item.name }}</strong> is critically low on stock: <span class="user-badge" style="color: var(--accent-danger); padding: 0.15rem 0.5rem; font-size: 0.75rem;">{{ item.stock }} units remaining</span></li>
+                        {% endfor %}
+                    </ul>
+                {% endif %}
+
+                {% if expiring %}
+                    <p style="font-weight: 700; font-size: 0.9rem; margin-bottom: 0.5rem; color: var(--text-primary);">⏰ Near-Expiration Items (Expiring in 30 Days):</p>
+                    <ul style="margin-left: 1.5rem; font-size: 0.9rem;">
+                        {% for item in expiring %}
+                            <li><strong>{{ item.name }}</strong> expires on <span class="user-badge" style="color: var(--accent-warning); padding: 0.15rem 0.5rem; font-size: 0.75rem;">{{ item.expiry_date }}</span></li>
+                        {% endfor %}
+                    </ul>
+                {% endif %}
+            </div>
+        {% endif %}
+
+        <div style="display: grid; grid-template-columns: 2fr 1fr; gap: 2.5rem; align-items: start;">
+            
+            <!-- 📦 Catalog Manager Table -->
+            <div class="neu-card">
+                <h3 style="font-size: 1.25rem; margin-bottom: 1rem;">📦 Product Inventory & Pricing Catalog</h3>
+                <div style="overflow-x: auto;">
+                    <table class="neu-table">
+                        <thead>
+                            <tr>
+                                <th>Medicine</th>
+                                <th>Price (₹)</th>
+                                <th>Stock</th>
+                                <th>Expiry</th>
+                                <th>Actions</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% for item in medicines %}
+                                <tr>
+                                    <td>
+                                        <strong><a href="/medicine/{{ item.id }}" style="color: var(--text-primary);">{{ item.name }}</a></strong>
+                                    </td>
+                                    <form action="/admin/update/{{ item.id }}" method="POST">
+                                        <td>
+                                            <input type="number" name="price" value="{{ item.price }}" class="neu-input" style="width: 75px; padding: 0.4rem 0.6rem;" required>
+                                        </td>
+                                        <td>
+                                            <input type="number" name="stock" value="{{ item.stock }}" class="neu-input" style="width: 75px; padding: 0.4rem 0.6rem;" required>
+                                        </td>
+                                        <td>
+                                            <span style="font-size: 0.85rem; font-weight: 600;">{{ item.expiry_date }}</span>
+                                        </td>
+                                        <td>
+                                            <div style="display: flex; gap: 0.4rem;">
+                                                <button type="submit" class="neu-btn neu-btn-success" style="padding: 0.4rem 0.8rem; font-size: 0.75rem; border-radius: 10px;">Save</button>
+                                                <a href="/admin/delete/{{ item.id }}" class="neu-btn neu-btn-danger" style="padding: 0.4rem 0.8rem; font-size: 0.75rem; border-radius: 10px;" onclick="return confirm('Delete this medicine?')">Delete</a>
+                                            </div>
+                                        </td>
+                                    </form>
+                                </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+
+            <!-- Sidebar Forms -->
+            <div style="display: flex; flex-direction: column; gap: 2rem;">
+                
+                <!-- ➕ Add Product Form -->
+                <div class="neu-card">
+                    <h3 style="font-size: 1.25rem; margin-bottom: 1.25rem;">➕ Add New Medicine</h3>
+                    <form action="/admin" method="POST">
+                        <input type="hidden" name="action" value="add">
+                        
+                        <div class="form-group" style="margin-bottom: 1rem;">
+                            <label class="filter-label" style="display: block; margin-bottom: 0.35rem;">Medicine Name</label>
+                            <input class="neu-input" type="text" name="name" required>
+                        </div>
+                        
+                        <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 0.75rem; margin-bottom: 1rem;">
+                            <div class="form-group">
+                                <label class="filter-label" style="display: block; margin-bottom: 0.35rem;">Price (₹)</label>
+                                <input class="neu-input" type="number" name="price" min="0" required>
+                            </div>
+                            <div class="form-group">
+                                <label class="filter-label" style="display: block; margin-bottom: 0.35rem;">Stock Qty</label>
+                                <input class="neu-input" type="number" name="stock" min="0" required>
+                            </div>
+                        </div>
+
+                        <div class="form-group" style="margin-bottom: 1rem;">
+                            <label class="filter-label" style="display: block; margin-bottom: 0.35rem;">Expiry Date</label>
+                            <input class="neu-input" type="date" name="expiry_date" required>
+                        </div>
+
+                        <div class="form-group" style="margin-bottom: 1rem;">
+                            <label class="filter-label" style="display: block; margin-bottom: 0.35rem;">Generic Compound</label>
+                            <input class="neu-input" type="text" name="generic_name" required>
+                        </div>
+
+                        <div class="form-group" style="margin-bottom: 1rem;">
+                            <label class="filter-label" style="display: block; margin-bottom: 0.35rem;">Primary Uses</label>
+                            <input class="neu-input" type="text" name="uses" required>
+                        </div>
+
+                        <div class="form-group" style="margin-bottom: 1rem;">
+                            <label class="filter-label" style="display: block; margin-bottom: 0.35rem;">Side Effects</label>
+                            <textarea class="neu-input" name="side_effects" rows="2" style="resize: none;" required></textarea>
+                        </div>
+
+                        <div class="form-group" style="margin-bottom: 1.5rem;">
+                            <label class="filter-label" style="display: block; margin-bottom: 0.35rem;">Warnings</label>
+                            <textarea class="neu-input" name="warnings" rows="2" style="resize: none;" required></textarea>
+                        </div>
+
+                        <button type="submit" class="neu-btn neu-btn-primary neu-btn-block">Add Product</button>
+                    </form>
+                </div>
+
+                <!-- 📊 Upload Dashboard CSV -->
+                <div class="neu-card">
+                    <h3 style="font-size: 1.25rem; margin-bottom: 0.75rem;">📊 Upload Dashboard CSV</h3>
+                    <p style="font-size: 0.85rem; color: var(--text-muted); margin-bottom: 1.25rem;">Upload revised <code>sales.csv</code> data records here.</p>
+                    <form action="/admin/upload_csv" method="POST" enctype="multipart/form-data" style="display: flex; flex-direction: column; gap: 1rem;">
+                        <input type="file" name="file" accept=".csv" required style="font-size: 0.85rem;">
+                        <button type="submit" class="neu-btn neu-btn-success neu-btn-block">Upload CSV File</button>
+                    </form>
+                </div>
+
+            </div>
+
+        </div>
+
+        <!-- 🛍️ Order Audit Logs -->
+        <div class="neu-card" style="margin-top: 2rem;">
+            <h3 style="font-size: 1.25rem; margin-bottom: 1rem;">🛍️ Order Checkout Logs</h3>
+            <div style="overflow-x: auto;">
+                <table class="neu-table">
+                    <thead>
+                        <tr>
+                            <th>Order ID</th>
+                            <th>Customer</th>
+                            <th>Total Price</th>
+                            <th>Order Date</th>
+                            <th>Invoice Receipt</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for order in orders %}
+                            <tr>
+                                <td><strong>#{{ order.id }}</strong></td>
+                                <td>{{ order.username }}</td>
+                                <td style="font-weight: 700; color: var(--accent-success);">₹{{ order.total_price }}</td>
+                                <td>{{ order.order_date }}</td>
+                                <td>
+                                    <a href="/invoice/{{ order.id }}" class="neu-btn" style="padding: 0.4rem 0.8rem; font-size: 0.75rem; border-radius: 10px;">
+                                        View Invoice 🧾
+                                    </a>
+                                </td>
+                            </tr>
+                        {% else %}
+                            <tr>
+                                <td colspan="5" style="text-align: center; color: var(--text-muted);">No orders checkout logs recorded.</td>
+                            </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        </div>
+
+    </main>
+
+    <!-- Theme toggling script logic -->
+    <script>
+        function toggleTheme() {
+            if (document.documentElement.classList.contains('dark-mode')) {
+                document.documentElement.classList.remove('dark-mode');
+                localStorage.setItem('theme', 'light');
+            } else {
+                document.documentElement.classList.add('dark-mode');
+                localStorage.setItem('theme', 'dark');
+            }
+        }
+    </script>
+
+</body>
+</html>

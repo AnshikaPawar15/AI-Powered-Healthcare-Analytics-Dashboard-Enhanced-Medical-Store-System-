@@ -1,0 +1,133 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Your Cart - MediSmart</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+    <script>
+        // Apply theme immediately to avoid background flash of light color
+        if (localStorage.getItem('theme') === 'dark') {
+            document.documentElement.classList.add('dark-mode');
+        }
+    </script>
+</head>
+<body>
+
+    <!-- 🔹 Sticky Navigation Bar -->
+    <nav class="navbar">
+        <div class="navbar-container">
+            <a href="/" class="brand">MediSmart ⚡</a>
+            <div class="nav-actions">
+                <button class="neu-btn" onclick="toggleTheme()" style="padding: 0.5rem 1.15rem; font-size: 0.85rem;">🌓 Theme</button>
+                <a href="/chat" class="nav-link">Chatbot 🤖</a>
+                {% if username %}
+                    <a href="/wishlist" class="nav-link">Wishlist ❤️</a>
+                    <a href="/profile" class="nav-link">Profile 👤</a>
+                    {% if username == 'admin' %}
+                        <a href="/admin" class="nav-link" style="color: var(--accent); font-weight: 700;">Admin Panel 👑</a>
+                    {% endif %}
+                    <span class="user-badge">👤 {{ username }}</span>
+                    <a href="/" class="neu-btn" style="padding: 0.5rem 1rem; font-size: 0.85rem;">Catalog 📋</a>
+                    <a href="/logout" class="neu-btn" style="padding: 0.5rem 1rem; font-size: 0.85rem;">Logout 🔓</a>
+                {% endif %}
+            </div>
+        </div>
+    </nav>
+
+    <!-- 🔹 Flash Messages -->
+    {% with messages = get_flashed_messages(with_categories=true) %}
+        {% if messages %}
+            <div class="container" style="padding-bottom: 0;">
+                {% for category, message in messages %}
+                    <div class="flash-message flash-{{ category }}">
+                        <span>{{ message }}</span>
+                    </div>
+                {% endfor %}
+            </div>
+        {% endif %}
+    {% endwith %}
+
+    <main class="container">
+        
+        <h1 class="section-title" style="margin-bottom: 3rem;">Your Shopping Invoice Cart 🛒</h1>
+
+        <div class="neu-card">
+            {% if cart %}
+                <table class="neu-table">
+                    <thead>
+                        <tr>
+                            <th>Medicine Description</th>
+                            <th>Unit Price</th>
+                            <th style="text-align: center;">Quantity</th>
+                            <th style="text-align: right;">Total Amount</th>
+                            <th style="text-align: center;">Action</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for item in cart %}
+                            <tr>
+                                <td>
+                                    <strong>{{ item.name }}</strong>
+                                </td>
+                                <td>₹{{ item.price }}</td>
+                                <td style="text-align: center;">
+                                    <span class="user-badge" style="font-size: 0.95rem; font-weight: 700;">{{ item.quantity }}</span>
+                                </td>
+                                <td style="text-align: right; font-weight: 700; color: var(--accent);">
+                                    ₹{{ item.price * item.quantity }}
+                                </td>
+                                <td style="text-align: center;">
+                                    <a href="/remove/{{ item.id }}" class="neu-btn neu-btn-danger" style="padding: 0.4rem 0.8rem; font-size: 0.75rem; border-radius: 10px;">
+                                        Remove ❌
+                                    </a>
+                                </td>
+                            </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+
+                <div class="neu-card" style="box-shadow: var(--shadow-inset-light), var(--shadow-inset-dark); display: flex; justify-content: space-between; align-items: center; padding: 1.5rem 2rem; margin: 2rem 0;">
+                    <span style="font-size: 1.25rem; font-weight: 700; color: var(--text-muted);">Total Checkout Sum:</span>
+                    <span style="font-size: 2rem; font-weight: 800; color: var(--accent-success);">₹{{ total }}</span>
+                </div>
+
+                <div style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 1.5rem;">
+                    <a href="/" class="neu-btn">⬅ Keep Browsing Catalog</a>
+                    
+                    <div style="display: flex; gap: 0.75rem; align-items: center;">
+                        <a href="/clear" class="neu-btn neu-btn-danger">Clear Cart 🧹</a>
+                        <form action="/checkout" method="POST" style="margin: 0; padding: 0;">
+                            <button type="submit" class="neu-btn neu-btn-success">Place Order & Checkout 💳</button>
+                        </form>
+                    </div>
+                </div>
+            {% else %}
+                <div style="text-align: center; padding: 4rem 1.5rem;">
+                    <div style="font-size: 4rem; margin-bottom: 1.5rem;">🛒</div>
+                    <h3 style="font-size: 1.5rem; margin-bottom: 0.5rem;">Your shopping cart is empty</h3>
+                    <p style="color: var(--text-muted); margin-bottom: 2rem;">Looks like you haven't added any prescription drugs to your cart yet.</p>
+                    <a href="/" class="neu-btn neu-btn-primary">Browse Medicines Grid</a>
+                </div>
+            {% endif %}
+        </div>
+
+    </main>
+
+    <!-- Theme toggling script logic -->
+    <script>
+        function toggleTheme() {
+            if (document.documentElement.classList.contains('dark-mode')) {
+                document.documentElement.classList.remove('dark-mode');
+                localStorage.setItem('theme', 'light');
+            } else {
+                document.documentElement.classList.add('dark-mode');
+                localStorage.setItem('theme', 'dark');
+            }
+        }
+    </script>
+
+</body>
+</html>

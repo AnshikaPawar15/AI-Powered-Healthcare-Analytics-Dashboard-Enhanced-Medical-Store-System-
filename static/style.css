@@ -1,0 +1,542 @@
+@import url('https://fonts.googleapis.com/css2?family=DM+Sans:ital,opsz,wght@0,9..40,100..1000;1,9..40,100..1000&family=Plus+Jakarta+Sans:ital,wght@0,200..800;1,200..800&display=swap');
+
+:root {
+    /* 🎨 Neumorphism Design Tokens */
+    --bg-app: #E0E5EC;             /* base clay background */
+    --text-primary: #3D4852;       /* dark slate for AAA contrast */
+    --text-muted: #6B7280;         /* slate gray for AA contrast */
+    
+    --accent: #6C63FF;             /* Soft Violet */
+    --accent-hover: #5A51E6;
+    --accent-light: #8B84FF;
+    --accent-success: #38B2AC;     /* Teal */
+    --accent-danger: #E53E3E;      /* Soft Red */
+    --accent-warning: #DD6B20;     /* Orange */
+    
+    /*Opposing Shadows (RGBA for smooth blending) */
+    --shadow-light: -9px -9px 16px rgba(255, 255, 255, 0.6);
+    --shadow-dark: 9px 9px 16px rgba(163, 177, 198, 0.7);
+    
+    --shadow-light-hover: -12px -12px 20px rgba(255, 255, 255, 0.7);
+    --shadow-dark-hover: 12px 12px 20px rgba(163, 177, 198, 0.85);
+    
+    --shadow-light-sm: -5px -5px 10px rgba(255, 255, 255, 0.6);
+    --shadow-dark-sm: 5px 5px 10px rgba(163, 177, 198, 0.7);
+
+    --shadow-inset-light: inset -6px -6px 10px rgba(255, 255, 255, 0.6);
+    --shadow-inset-dark: inset 6px 6px 10px rgba(163, 177, 198, 0.7);
+    
+    --shadow-inset-light-deep: inset -10px -10px 20px rgba(255, 255, 255, 0.7);
+    --shadow-inset-dark-deep: inset 10px 10px 20px rgba(163, 177, 198, 0.8);
+    
+    --shadow-inset-light-sm: inset -3px -3px 6px rgba(255, 255, 255, 0.6);
+    --shadow-inset-dark-sm: inset 3px 3px 6px rgba(163, 177, 198, 0.7);
+    
+    --transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+}
+
+html.dark-mode {
+    --bg-app: #1e222b;
+    --text-primary: #ecf0f1;
+    --text-muted: #95a5a6;
+    
+    --shadow-light: -9px -9px 16px rgba(45, 52, 66, 0.45);
+    --shadow-dark: 9px 9px 16px rgba(12, 14, 18, 0.85);
+    
+    --shadow-light-hover: -12px -12px 20px rgba(45, 52, 66, 0.55);
+    --shadow-dark-hover: 12px 12px 20px rgba(12, 14, 18, 0.95);
+    
+    --shadow-light-sm: -5px -5px 10px rgba(45, 52, 66, 0.45);
+    --shadow-dark-sm: 5px 5px 10px rgba(12, 14, 18, 0.85);
+
+    --shadow-inset-light: inset -6px -6px 10px rgba(45, 52, 66, 0.45);
+    --shadow-inset-dark: inset 6px 6px 10px rgba(12, 14, 18, 0.85);
+    
+    --shadow-inset-light-deep: inset -10px -10px 20px rgba(45, 52, 66, 0.55);
+    --shadow-inset-dark-deep: inset 10px 10px 20px rgba(12, 14, 18, 0.95);
+    
+    --shadow-inset-light-sm: inset -3px -3px 6px rgba(45, 52, 66, 0.45);
+    --shadow-inset-dark-sm: inset 3px 3px 6px rgba(12, 14, 18, 0.85);
+}
+
+/* 🔹 Reset & Layout Base */
+* {
+    box-sizing: border-box;
+    margin: 0;
+    padding: 0;
+}
+
+body {
+    font-family: 'DM Sans', sans-serif;
+    background-color: var(--bg-app);
+    color: var(--text-primary);
+    line-height: 1.5;
+    min-height: 100vh;
+    padding: 0;
+}
+
+.container {
+    max-width: 1200px;
+    margin: 0 auto;
+    padding: 2.5rem 1.5rem;
+}
+
+/* 🔹 Custom Scrollbar */
+::-webkit-scrollbar {
+    width: 8px;
+    height: 8px;
+}
+::-webkit-scrollbar-track {
+    background: var(--bg-app);
+    box-shadow: inset 2px 2px 5px rgba(163, 177, 198, 0.5), inset -2px -2px 5px rgba(255, 255, 255, 0.5);
+}
+::-webkit-scrollbar-thumb {
+    background: rgba(163, 177, 198, 0.8);
+    border-radius: 9999px;
+    border: 2px solid var(--bg-app);
+}
+
+/* 🔹 Navigation Header (Sticky Neumorphism) */
+.navbar {
+    background-color: var(--bg-app);
+    position: sticky;
+    top: 0;
+    z-index: 100;
+    box-shadow: 0 4px 20px rgba(163, 177, 198, 0.2);
+}
+
+.navbar-container {
+    max-width: 1200px;
+    margin: 0 auto;
+    padding: 1rem 1.5rem;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 1.5rem;
+}
+
+/* Brand Link */
+.brand {
+    font-family: 'Plus Jakarta Sans', sans-serif;
+    font-size: 1.65rem;
+    font-weight: 800;
+    color: var(--text-primary);
+    text-decoration: none;
+    letter-spacing: -0.03em;
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    transition: var(--transition);
+}
+.brand:hover {
+    text-decoration: none;
+    color: var(--accent);
+}
+
+.nav-actions {
+    display: flex;
+    align-items: center;
+    gap: 1.25rem;
+}
+
+.nav-link {
+    color: var(--text-primary);
+    text-decoration: none;
+    font-size: 0.95rem;
+    font-weight: 600;
+    transition: var(--transition);
+    padding: 0.4rem 0.8rem;
+    border-radius: 12px;
+}
+.nav-link:hover {
+    text-decoration: none;
+    color: var(--accent);
+    box-shadow: var(--shadow-inset-light-sm), var(--shadow-inset-dark-sm);
+}
+
+.user-badge {
+    font-size: 0.85rem;
+    font-weight: 700;
+    color: var(--accent);
+    padding: 0.4rem 0.85rem;
+    border-radius: 9999px;
+    box-shadow: var(--shadow-inset-light-sm), var(--shadow-inset-dark-sm);
+    background-color: var(--bg-app);
+}
+
+/* 🔹 Typography */
+h1, h2, h3, h4, h5, h6 {
+    font-family: 'Plus Jakarta Sans', sans-serif;
+    font-weight: 700;
+    color: var(--text-primary);
+    letter-spacing: -0.02em;
+}
+
+.section-title {
+    font-size: 2.25rem;
+    font-weight: 800;
+    margin-bottom: 2rem;
+    text-align: center;
+}
+
+/* 🔹 Neumorphic Card */
+.neu-card {
+    background-color: var(--bg-app);
+    border-radius: 32px; /* soft hyper-rounded */
+    box-shadow: var(--shadow-light), var(--shadow-dark);
+    padding: 2rem;
+    margin-bottom: 2rem;
+    transition: var(--transition);
+}
+
+.neu-card-hover:hover {
+    transform: translateY(-2px);
+    box-shadow: var(--shadow-light-hover), var(--shadow-dark-hover);
+}
+
+/* 🔹 Interactive Buttons (Tactile Depress States) */
+.neu-btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.5rem;
+    padding: 0.75rem 1.5rem;
+    font-size: 0.95rem;
+    font-weight: 700;
+    font-family: 'DM Sans', sans-serif;
+    border-radius: 16px; /* rounded-2xl */
+    border: none;
+    cursor: pointer;
+    text-decoration: none;
+    outline: none;
+    background-color: var(--bg-app);
+    color: var(--text-primary);
+    box-shadow: var(--shadow-light-sm), var(--shadow-dark-sm);
+    transition: var(--transition);
+    user-select: none;
+}
+
+.neu-btn:hover {
+    transform: translateY(-1px);
+    box-shadow: var(--shadow-light), var(--shadow-dark);
+    color: var(--text-primary);
+    text-decoration: none;
+}
+
+.neu-btn:active {
+    transform: translateY(0.5px);
+    box-shadow: var(--shadow-inset-light-sm), var(--shadow-inset-dark-sm);
+}
+
+/* Primary Button (Color Neumorphism) */
+.neu-btn-primary {
+    background: linear-gradient(135deg, var(--accent), var(--accent-light));
+    color: #FFFFFF;
+    box-shadow: -5px -5px 10px rgba(255, 255, 255, 0.4), 5px 5px 10px rgba(108, 99, 255, 0.4);
+}
+.neu-btn-primary:hover {
+    color: #FFFFFF;
+    box-shadow: -8px -8px 15px rgba(255, 255, 255, 0.5), 8px 8px 15px rgba(108, 99, 255, 0.5);
+}
+.neu-btn-primary:active {
+    box-shadow: inset -3px -3px 6px rgba(255, 255, 255, 0.4), inset 3px 3px 6px rgba(108, 99, 255, 0.5);
+}
+
+/* Success Button (Teal Neumorphism) */
+.neu-btn-success {
+    background: var(--accent-success);
+    color: #FFFFFF;
+    box-shadow: -5px -5px 10px rgba(255, 255, 255, 0.4), 5px 5px 10px rgba(56, 178, 172, 0.4);
+}
+.neu-btn-success:hover {
+    color: #FFFFFF;
+    box-shadow: -8px -8px 15px rgba(255, 255, 255, 0.5), 8px 8px 15px rgba(56, 178, 172, 0.5);
+}
+.neu-btn-success:active {
+    box-shadow: inset -3px -3px 6px rgba(255, 255, 255, 0.4), inset 3px 3px 6px rgba(56, 178, 172, 0.5);
+}
+
+/* Danger Button (Red Neumorphism) */
+.neu-btn-danger {
+    background: var(--accent-danger);
+    color: #FFFFFF;
+    box-shadow: -5px -5px 10px rgba(255, 255, 255, 0.4), 5px 5px 10px rgba(229, 62, 62, 0.4);
+}
+.neu-btn-danger:hover {
+    color: #FFFFFF;
+    box-shadow: -8px -8px 15px rgba(255, 255, 255, 0.5), 8px 8px 15px rgba(229, 62, 62, 0.5);
+}
+.neu-btn-danger:active {
+    box-shadow: inset -3px -3px 6px rgba(255, 255, 255, 0.4), inset 3px 3px 6px rgba(229, 62, 62, 0.5);
+}
+
+.neu-btn-block {
+    width: 100%;
+}
+
+.neu-btn:disabled, .neu-btn-primary:disabled {
+    opacity: 0.6;
+    cursor: not-allowed;
+    box-shadow: var(--shadow-inset-light-sm), var(--shadow-inset-dark-sm) !important;
+    transform: none !important;
+}
+
+/* Focus Ring Accessibility (MANDATORY Focus Outline) */
+.neu-btn:focus, .neu-btn-primary:focus, .neu-btn-success:focus, .neu-btn-danger:focus,
+input:focus, select:focus, textarea:focus, a:focus {
+    outline: none;
+    box-shadow: 0 0 0 2px var(--bg-app), 0 0 0 4px var(--accent);
+}
+
+/* 🔹 Inset Input Wells */
+.neu-input {
+    width: 100%;
+    background-color: var(--bg-app);
+    border: none;
+    padding: 0.75rem 1.25rem;
+    font-family: 'DM Sans', sans-serif;
+    font-size: 0.95rem;
+    color: var(--text-primary);
+    border-radius: 12px; /* rounded-xl */
+    box-shadow: var(--shadow-inset-light), var(--shadow-inset-dark);
+    transition: var(--transition);
+    outline: none;
+    box-sizing: border-box;
+}
+
+.neu-input::placeholder {
+    color: var(--text-muted);
+    opacity: 0.8;
+}
+
+.neu-input:focus {
+    box-shadow: var(--shadow-inset-light-deep), var(--shadow-inset-dark-deep);
+}
+
+/* 🔹 Flash Messages */
+.flash-message {
+    padding: 1rem 1.5rem;
+    border-radius: 16px;
+    margin-bottom: 1.5rem;
+    font-weight: 600;
+    font-size: 0.95rem;
+    box-shadow: var(--shadow-light-sm), var(--shadow-dark-sm);
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    background-color: var(--bg-app);
+    border-left: 5px solid var(--accent);
+}
+.flash-success {
+    border-left-color: var(--accent-success);
+    color: var(--accent-success);
+}
+.flash-error, .flash-danger {
+    border-left-color: var(--accent-danger);
+    color: var(--accent-danger);
+}
+
+/* 🔹 Search & Filters Layout */
+.filter-bar {
+    display: flex;
+    gap: 1.5rem;
+    align-items: center;
+    flex-wrap: wrap;
+    margin-top: 1.5rem;
+}
+
+.filter-group {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+}
+
+.filter-label {
+    font-size: 0.85rem;
+    font-weight: 700;
+    color: var(--text-muted);
+}
+
+/* 🔹 Medicine Grid Layout (3-column responsive) */
+.medicines-grid {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 2rem;
+    margin: 2.5rem 0;
+}
+
+@media (max-width: 900px) {
+    .medicines-grid {
+        grid-template-columns: repeat(2, 1fr);
+    }
+}
+@media (max-width: 600px) {
+    .medicines-grid {
+        grid-template-columns: 1fr;
+    }
+}
+
+.medicine-card {
+    background-color: var(--bg-app);
+    border-radius: 32px;
+    padding: 2rem;
+    box-shadow: var(--shadow-light), var(--shadow-dark);
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    transition: var(--transition);
+}
+
+.medicine-card:hover {
+    transform: translateY(-4px);
+    box-shadow: var(--shadow-light-hover), var(--shadow-dark-hover);
+}
+
+/* Nested Depth Elements */
+.card-icon-well {
+    width: 64px;
+    height: 64px;
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 1.75rem;
+    margin-bottom: 1.25rem;
+    box-shadow: var(--shadow-inset-light-deep), var(--shadow-inset-dark-deep);
+}
+
+/* 🔹 Neumorphic Tables */
+.neu-table {
+    width: 100%;
+    border-collapse: separate;
+    border-spacing: 0 12px;
+    margin: 1.5rem 0;
+}
+
+.neu-table th {
+    font-family: 'Plus Jakarta Sans', sans-serif;
+    font-weight: 700;
+    color: var(--text-muted);
+    padding: 0.75rem 1rem;
+    text-transform: uppercase;
+    font-size: 0.75rem;
+    letter-spacing: 0.05em;
+    border: none;
+    background: transparent;
+}
+
+.neu-table tr {
+    transition: var(--transition);
+}
+
+.neu-table td {
+    padding: 1.25rem 1rem;
+    background-color: var(--bg-app);
+    border: none;
+    box-shadow: 0 4px 6px rgba(163, 177, 198, 0.15);
+}
+
+.neu-table tr td:first-child {
+    border-top-left-radius: 16px;
+    border-bottom-left-radius: 16px;
+    box-shadow: -9px 9px 16px rgba(163, 177, 198, 0.3), 0 -9px 16px rgba(255, 255, 255, 0.3);
+}
+
+.neu-table tr td:last-child {
+    border-top-right-radius: 16px;
+    border-bottom-right-radius: 16px;
+    box-shadow: 9px 9px 16px rgba(163, 177, 198, 0.3), 0 -9px 16px rgba(255, 255, 255, 0.3);
+}
+
+/* 🔹 AI Chatbot Interface */
+.chat-container {
+    background-color: var(--bg-app);
+    border-radius: 32px;
+    box-shadow: var(--shadow-light), var(--shadow-dark);
+    max-width: 700px;
+    margin: 2rem auto;
+    overflow: hidden;
+    display: flex;
+    flex-direction: column;
+}
+
+.chat-messages {
+    height: 380px;
+    overflow-y: auto;
+    padding: 1.5rem;
+    display: flex;
+    flex-direction: column;
+    gap: 1.25rem;
+    box-shadow: var(--shadow-inset-light), var(--shadow-inset-dark);
+    background-color: var(--bg-app);
+}
+
+.message-bubble {
+    max-width: 80%;
+    padding: 0.85rem 1.25rem;
+    border-radius: 16px;
+    font-size: 0.95rem;
+    line-height: 1.5;
+}
+
+.message-user {
+    align-self: flex-end;
+    background-color: var(--bg-app);
+    color: var(--text-primary);
+    box-shadow: -5px -5px 10px rgba(255,255,255,0.7), 5px 5px 10px rgba(163,177,198,0.7);
+    border-bottom-right-radius: 4px;
+}
+
+.message-bot {
+    align-self: flex-start;
+    background-color: var(--bg-app);
+    color: var(--text-primary);
+    box-shadow: inset -5px -5px 10px rgba(255,255,255,0.6), inset 5px 5px 10px rgba(163,177,198,0.6);
+    border-bottom-left-radius: 4px;
+}
+
+/* 🔹 Auth Page layouts */
+.auth-wrapper {
+    min-height: 70vh;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 1.5rem;
+}
+.auth-card {
+    max-width: 400px;
+    width: 100%;
+}
+
+/* 🔹 Metrics Row */
+.metrics-row {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+    gap: 1.5rem;
+    margin-bottom: 2rem;
+}
+
+.metric-pill {
+    background-color: var(--bg-app);
+    border-radius: 20px;
+    padding: 1.5rem;
+    box-shadow: var(--shadow-light-sm), var(--shadow-dark-sm);
+    text-align: center;
+}
+.metric-val {
+    font-family: 'Plus Jakarta Sans', sans-serif;
+    font-size: 2.25rem;
+    font-weight: 800;
+    color: var(--accent);
+    margin-top: 0.25rem;
+}
+
+/* 🔹 Invoice Layout */
+.invoice-sheet {
+    background-color: var(--bg-app);
+    border-radius: 32px;
+    box-shadow: var(--shadow-light), var(--shadow-dark);
+    padding: 3rem;
+    max-width: 750px;
+    margin: 2.5rem auto;
+}

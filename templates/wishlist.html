@@ -1,0 +1,140 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Your Wishlist - MediSmart</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+    <script>
+        // Apply theme immediately to avoid background flash of light color
+        if (localStorage.getItem('theme') === 'dark') {
+            document.documentElement.classList.add('dark-mode');
+        }
+    </script>
+</head>
+<body>
+
+    <!-- 🔹 Sticky Navigation Bar -->
+    <nav class="navbar">
+        <div class="navbar-container">
+            <a href="/" class="brand">MediSmart ⚡</a>
+            <div class="nav-actions">
+                <button class="neu-btn" onclick="toggleTheme()" style="padding: 0.5rem 1.15rem; font-size: 0.85rem;">🌓 Theme</button>
+                <a href="/chat" class="nav-link">Chatbot 🤖</a>
+                {% if username %}
+                    <a href="/wishlist" class="nav-link" style="color: var(--accent); font-weight: 700;">Wishlist ❤️</a>
+                    <a href="/profile" class="nav-link">Profile 👤</a>
+                    {% if username == 'admin' %}
+                        <a href="/admin" class="nav-link" style="color: var(--accent); font-weight: 700;">Admin Panel 👑</a>
+                    {% endif %}
+                    <span class="user-badge">👤 {{ username }}</span>
+                    <a href="/" class="neu-btn" style="padding: 0.5rem 1rem; font-size: 0.85rem;">Catalog 📋</a>
+                    <a href="/cart" class="neu-btn neu-btn-primary" style="padding: 0.5rem 1rem; font-size: 0.85rem;">Cart 🛒</a>
+                    <a href="/logout" class="neu-btn" style="padding: 0.5rem 1rem; font-size: 0.85rem;">Logout 🔓</a>
+                {% endif %}
+            </div>
+        </div>
+    </nav>
+
+    <!-- 🔹 Flash Messages -->
+    {% with messages = get_flashed_messages(with_categories=true) %}
+        {% if messages %}
+            <div class="container" style="padding-bottom: 0;">
+                {% for category, message in messages %}
+                    <div class="flash-message flash-{{ category }}">
+                        <span>{{ message }}</span>
+                    </div>
+                {% endfor %}
+            </div>
+        {% endif %}
+    {% endwith %}
+
+    <main class="container">
+        
+        <h1 class="section-title">Your Bookmarked Remedies ❤️</h1>
+
+        <div style="margin-bottom: 2rem;">
+            <a href="/" class="neu-btn">⬅ Back to Catalog</a>
+        </div>
+
+        <!-- Wishlist Grid (3-column) -->
+        <div class="medicines-grid">
+            {% for med in wishlist %}
+                <div class="medicine-card">
+                    <div>
+                        <!-- Icon Well -->
+                        <div class="card-icon-well">
+                            {% if 'fever' in med.uses.lower() or 'pain' in med.uses.lower() %}
+                                🤒
+                            {% elif 'acid' in med.uses.lower() or 'acidity' in med.uses.lower() %}
+                                🔥
+                            {% elif 'cough' in med.uses.lower() or 'sneeze' in med.uses.lower() %}
+                                🤧
+                            {% else %}
+                                💊
+                            {% endif %}
+                        </div>
+
+                        <h3 style="font-size: 1.25rem; margin-bottom: 0.25rem; line-height: 1.2;">{{ med.name }}</h3>
+                        <p style="font-size: 0.85rem; color: var(--text-muted); margin-bottom: 0.75rem;">
+                            Generic: <em>{{ med.generic_name }}</em>
+                        </p>
+                        
+                        <div style="font-size: 1.5rem; font-weight: 800; color: var(--accent-success); margin-bottom: 1rem;">
+                            ₹{{ med.price }}
+                        </div>
+                    </div>
+
+                    <div>
+                        <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 1rem;">
+                            {% if med.stock > 0 %}
+                                <span style="font-size: 0.85rem; font-weight: 700; color: var(--accent-success);">In Stock: {{ med.stock }}</span>
+                            {% else %}
+                                <span style="font-size: 0.85rem; font-weight: 700; color: var(--accent-danger);">Sold Out</span>
+                            {% endif %}
+                            
+                            <a href="/wishlist/toggle/{{ med.id }}" class="neu-btn neu-btn-danger" style="padding: 0.35rem 0.6rem; font-size: 0.75rem; border-radius: 8px;">
+                                Remove ❌
+                            </a>
+                        </div>
+
+                        <div style="display: flex; gap: 0.5rem; width: 100%;">
+                            <a href="/medicine/{{ med.id }}" class="neu-btn" style="flex-grow: 1; padding: 0.5rem; font-size: 0.8rem; text-align: center;">Details 📖</a>
+                            {% if med.stock > 0 %}
+                                <a href="/add/{{ med.id }}" style="flex-grow: 2; text-decoration: none;">
+                                    <button class="neu-btn neu-btn-primary neu-btn-block" style="padding: 0.5rem; font-size: 0.8rem;">Add to Cart</button>
+                                </a>
+                            {% else %}
+                                <button class="neu-btn" disabled style="flex-grow: 2; padding: 0.5rem; font-size: 0.8rem;">Sold Out</button>
+                            {% endif %}
+                        </div>
+                    </div>
+                </div>
+            {% else %}
+                <div class="neu-card" style="grid-column: 1 / -1; text-align: center; padding: 4rem;">
+                    <div style="font-size: 4rem; margin-bottom: 1.5rem;">❤️</div>
+                    <p style="font-size: 1.15rem; color: var(--text-muted); margin-bottom: 2rem;">No remedies saved in your wishlist bookmarks yet.</p>
+                    <a href="/" class="neu-btn neu-btn-primary">Browse Pharmacy Catalog</a>
+                </div>
+            {% endfor %}
+        </div>
+
+    </main>
+
+    <!-- Theme toggling script logic -->
+    <script>
+        function toggleTheme() {
+            if (document.documentElement.classList.contains('dark-mode')) {
+                document.documentElement.classList.remove('dark-mode');
+                localStorage.setItem('theme', 'light');
+            } else {
+                document.documentElement.classList.add('dark-mode');
+                localStorage.setItem('theme', 'dark');
+            }
+        }
+    </script>
+
+</body>
+</html>
